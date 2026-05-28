@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公司活動檔期時間軸總覽</title>
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; margin: 20px; background-color: #f8f9fa; color: #333; }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 30px; }
+        .container { display: flex; flex-direction: column; background: #fff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow: hidden; }
+        
+        /* 表格與時間軸混合面板 */
+        .timeline-table { border-collapse: collapse; width: 100%; min-width: 1000px; }
+        .timeline-table th, .timeline-table td { border: 1px solid #e0e0e0; padding: 12px 15px; text-align: left; }
+        .timeline-table th { background-color: #f1f3f5; color: #495057; font-weight: bold; }
+        
+        /* 部門標籤顏色 */
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; color: white; }
+        .dept-商貿部 { background-color: #0d6efd; }
+        .dept-零售部 { background-color: #198754; }
+        .dept-拓銷部 { background-color: #fd7e14; }
+        
+        /* 時間軸可視化區塊 */
+        .timeline-cell { position: relative; width: 300px; background-color: #fafafa; padding: 0 !important; }
+        .gantt-bar { height: 24px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: bold; padding: 0 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.15); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    </style>
+</head>
+<body>
+
+    <h1>公司活動檔期總覽（互動表格面板）</h1>
+
+    <div class="container" style="overflow-x: auto;">
+        <table class="timeline-table">
+            <thead>
+                <tr>
+                    <th>負責部門</th>
+                    <th>活動名稱</th>
+                    <th>地點/通路</th>
+                    <th>開始日期</th>
+                    <th>結束日期</th>
+                    <th>天數</th>
+                    <th style="width: 320px;">5月 ➔ 6月 ➔ 7月 ➔ 8月 ➔ 9月 ➔ 10月 ➔ 11月 ➔ 12月</th>
+                </tr>
+            </thead>
+            <tbody id="table-body">
+                <!-- 資料會由 JavaScript 自動帶入 -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // 這裡就是您的中央活動資料庫，未來有新活動直接在下面這裡新增
+        const events = [
+            { dept: '商貿部', name: '品特_普泰-史萊姆影城快閃', loc: '台北', start: '05/01', end: '06/21', days: '52天', progress: 'left: 5%; width: 20%; background: #0d6efd;' },
+            { dept: '商貿部', name: '品特_普泰-史萊姆影城快閃', loc: '中部', start: '05/01', end: '06/21', days: '52天', progress: 'left: 5%; width: 20%; background: #0d6efd;' },
+            { dept: '商貿部', name: '品特_普泰-史萊姆影城快閃', loc: '南部', start: '05/01', end: '06/21', days: '52天', progress: 'left: 5%; width: 20%; background: #0d6efd;' },
+            { dept: '零售部', name: '三創立方活動', loc: '三創', start: '05/13', end: '06/10', days: '28天', progress: 'left: 8%; width: 12%; background: #198754;' },
+            { dept: '商貿部', name: '羚羊_普泰-史萊姆咖啡', loc: '未定', start: '05/15', end: '06/28', days: '45天', progress: 'left: 9%; width: 17%; background: #0d6efd;' },
+            { dept: '商貿部', name: '品特_台中草悟_宅一番快閃', loc: '台中草悟', start: '05/22', end: '07/26', days: '66天', progress: 'left: 11%; width: 25%; background: #0d6efd;' },
+            { dept: '商貿部', name: '創Q夢時代-綜合快閃', loc: '夢時代', start: '05/29', end: '07/08', days: '41天', progress: 'left: 13%; width: 15%; background: #0d6efd;' },
+            { dept: '商貿部', name: '新竹動漫節', loc: '新竹', start: '05/30', end: '05/31', days: '2天', progress: 'left: 13%; width: 3%; background: #0d6efd;' },
+            { dept: '商貿部', name: '玩具反斗城-台中LLP 動漫展', loc: '台中', start: '06/09', end: '07/05', days: '27天', progress: 'left: 16%; width: 12%; background: #0d6efd;' },
+            { dept: '商貿部', name: '金儀綜合快閃', loc: '華山', start: '06/18', end: '09/13', days: '88天', progress: 'left: 19%; width: 35%; background: #0d6efd;' },
+            { dept: '拓銷部', name: 'JOJO 的奇妙冒險活動', loc: '台北', start: '06/26', end: '08/11', days: '47天', progress: 'left: 21%; width: 20%; background: #fd7e14;' },
+            { dept: '商貿部', name: '西瓜皮 HUNTER 快閃', loc: '高雄', start: '07/01', end: '09/06', days: '68天', progress: 'left: 23%; width: 28%; background: #0d6efd;' },
+            { dept: '商貿部', name: '遠雄海洋 巨人快閃', loc: '遠雄海洋', start: '07/01', end: '08/31', days: '62天', progress: 'left: 23%; width: 25%; background: #0d6efd;' },
+            { dept: '商貿部', name: '飛閱_扭不停活動', loc: '台中漢神洲際', start: '07/14', end: '07/29', days: '16天', progress: 'left: 27%; width: 7%; background: #0d6efd;' },
+            { dept: '商貿部', name: '普泰_膽大黨 路跑', loc: '微風運河', start: '07/19', end: '07/19', days: '1天', progress: 'left: 28%; width: 3%; background: #0d6efd;' },
+            { dept: '商貿部', name: '普泰_膽大黨 路跑', loc: '東海大學', start: '07/25', end: '07/25', days: '1天', progress: 'left: 30%; width: 3%; background: #0d6efd;' },
+            { dept: '商貿部', name: '玩具反斗城', loc: '漢神巨蛋B1', start: '08/01', end: '08/31', days: '31天', progress: 'left: 32%; width: 13%; background: #0d6efd;' },
+            { dept: '商貿部', name: '誠品-動漫祭', loc: '預計在中山R79', start: '08/01', end: '09/30', days: '61天', progress: 'left: 32%; width: 25%; background: #0d6efd;' },
+            { dept: '零售部', name: '新竹巨城活動', loc: '新竹巨城', start: '08/06', end: '09/07', days: '32天', progress: 'left: 34%; width: 14%; background: #198754;' },
+            { dept: '拓銷部', name: 'JOJO 的奇妙冒險活動', loc: '台中', start: '08/29', end: '09/27', days: '30天', progress: 'left: 41%; width: 13%; background: #fd7e14;' },
+            { dept: '零售部', name: '漫改食活動', loc: '未定', start: '09/15', end: '12/31', days: '107天', progress: 'left: 48%; width: 45%; background: #198754;' },
+            { dept: '零售部', name: '台中LLP活動', loc: '台中LLP', start: '09/17', end: '10/20', days: '33天', progress: 'left: 49%; width: 14%; background: #198754;' },
+            { dept: '零售部', name: '高雄夢時代活動', loc: '高雄夢時代', start: '12/10', end: '01/17', days: '38天', progress: 'left: 78%; width: 15%; background: #198754;' }
+        ];
+
+        const tbody = document.getElementById('table-body');
+        events.forEach(e => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><span class="badge dept-${e.dept}">${e.dept}</span></td>
+                <td style="font-weight:500;">${e.name}</td>
+                <td>${e.loc}</td>
+                <td>${e.start}</td>
+                <td>${e.end}</td>
+                <td>${e.days}</td>
+                <td class="timeline-cell">
+                    <div class="gantt-bar" style="position:absolute; top:10px; ${e.progress}">${e.start}</div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    </script>
+</body>
+</html>
